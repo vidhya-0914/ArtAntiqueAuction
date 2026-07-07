@@ -1,0 +1,13 @@
+com\auction\dao\BidDAO.class
+com\auction\model\User.class
+com\auction\dao\UserDAO.class
+com\auction\App.class
+com\auction\MainApp.class
+com\auction\model\AuctionItem.class
+com\auction\util\PasswordUtil.class
+com\auction\service\AuctionService.class
+com\auction\model\Bid.class
+com\auction\util\DBConnection.class
+com\auction\dao\AuctionItemDAO.class
+com\auction\service\AuthService.class
+com\auction\Main.class

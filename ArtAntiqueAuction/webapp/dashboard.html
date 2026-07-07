@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArtAntique — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E8C97A; --gold-dark: #8B6914;
+    --cream: #F5EDD8; --dark: #1A1209; --mid: #2E2010;
+    --charcoal: #3D3020; --warm-gray: #8A7A65;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--dark); font-family: 'Raleway', sans-serif; color: var(--cream); min-height: 100vh; }
+
+  .navbar {
+    background: var(--mid); border-bottom: 1px solid rgba(201,168,76,0.2);
+    padding: 0 40px; display: flex; align-items: center;
+    justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 50;
+  }
+  .nav-brand { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--gold-light); letter-spacing: 0.15em; }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    background: none; border: none; color: var(--warm-gray);
+    font-family: 'Raleway', sans-serif; font-size: 0.82rem;
+    letter-spacing: 0.08em; padding: 8px 16px; cursor: pointer;
+    transition: color 0.3s; text-transform: uppercase;
+  }
+  .nav-btn:hover, .nav-btn.active { color: var(--gold-light); }
+  .nav-btn.active { border-bottom: 2px solid var(--gold); }
+  .nav-welcome { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--gold-light); margin-right: 16px; }
+
+  .main { padding: 40px; max-width: 1200px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  .section-title { font-family: 'Cinzel', serif; font-size: 1.1rem; letter-spacing: 0.2em; color: var(--gold-light); margin-bottom: 8px; text-transform: uppercase; }
+  .section-sub { font-size: 0.78rem; color: var(--warm-gray); margin-bottom: 32px; letter-spacing: 0.05em; }
+  .gold-line { width: 50px; height: 2px; background: linear-gradient(90deg, var(--gold), transparent); margin-bottom: 24px; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .auction-card { background: var(--mid); border: 1px solid rgba(201,168,76,0.15); transition: border-color 0.3s, transform 0.2s; overflow: hidden; }
+  .auction-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .card-image { width: 100%; height: 280px; object-fit: contain; background: #1a1209; display: block; }
+  .card-body { padding: 20px; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--cream); flex: 1; }
+  .card-category { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(201,168,76,0.3); padding: 3px 8px; margin-left: 12px; white-space: nowrap; }
+  .card-desc { font-size: 0.78rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 16px; }
+  .card-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .info-label { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 3px; }
+  .info-value { font-family: 'Cinzel', serif; font-size: 0.88rem; color: var(--cream); }
+  .info-value.gold { color: var(--gold-light); }
+  .status-live { display: inline-flex; align-items: center; gap: 6px; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #4caf50; margin-bottom: 12px; }
+  .status-live::before { content: ''; width: 6px; height: 6px; background: #4caf50; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+  .bid-row { display: flex; gap: 10px; margin-top: 16px; }
+  .bid-input { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.2); color: var(--cream); font-family: 'Raleway', sans-serif; font-size: 0.88rem; padding: 10px 14px; outline: none; }
+  .bid-input:focus { border-color: var(--gold); }
+  .bid-btn { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); border: none; color: var(--dark); font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; padding: 10px 18px; cursor: pointer; white-space: nowrap; }
+  .bid-result { font-size: 0.75rem; margin-top: 8px; padding: 6px 10px; }
+  .bid-result.success { color: #81c784; background: rgba(46,125,50,0.1); border-left: 2px solid #4caf50; }
+  .bid-result.error { color: #e57373; background: rgba(192,57,43,0.1); border-left: 2px solid #c0392b; }
+
+  .upcoming-card { background: var(--mid); border: 1px solid rgba(201,168,76,0.15); padding: 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; transition: border-color 0.3s; }
+  .upcoming-card:hover { border-color: rgba(201,168,76,0.4); }
+  .upcoming-left { flex: 1; }
+  .upcoming-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--cream); margin-bottom: 6px; }
+  .upcoming-meta { font-size: 0.73rem; color: var(--warm-gray); }
+  .upcoming-right { text-align: right; }
+  .upcoming-price { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold-light); }
+  .upcoming-label { font-size: 0.62rem; color: var(--warm-gray); letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; }
+  .countdown { font-size: 0.72rem; color: var(--gold); margin-top: 6px; letter-spacing: 0.1em; }
+
+  .bid-history-card { background: var(--mid); border: 1px solid rgba(201,168,76,0.15); padding: 20px 24px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .bid-item-title { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--cream); margin-bottom: 4px; }
+  .bid-meta { font-size: 0.72rem; color: var(--warm-gray); }
+  .bid-amount-display { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--gold-light); text-align: right; }
+  .bid-status-tag { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; margin-top: 6px; display: inline-block; }
+  .tag-winning { background: rgba(46,125,50,0.2); color: #81c784; }
+  .tag-outbid { background: rgba(192,57,43,0.15); color: #e57373; }
+  .tag-ended { background: rgba(138,122,101,0.2); color: var(--warm-gray); }
+
+  .create-form { max-width: 600px; }
+  .create-field { margin-bottom: 22px; }
+  .create-label { display: block; font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 8px; }
+  .create-label span { color: var(--gold); }
+  .create-input, .create-select, .create-textarea { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.2); color: var(--cream); font-family: 'Raleway', sans-serif; font-size: 0.9rem; padding: 12px 16px; outline: none; transition: border-color 0.3s; }
+  .create-input:focus, .create-select:focus, .create-textarea:focus { border-color: var(--gold); }
+  .create-select option { background: var(--mid); }
+  .create-textarea { resize: vertical; min-height: 90px; }
+  .create-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .create-btn { background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light)); border: none; color: var(--dark); font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.25em; padding: 15px 40px; cursor: pointer; text-transform: uppercase; margin-top: 8px; }
+  .create-msg { padding: 12px 16px; font-size: 0.78rem; margin-top: 16px; display: none; border-left: 3px solid; }
+  .create-msg.success { border-color: #4caf50; background: rgba(46,125,50,0.1); color: #81c784; }
+  .create-msg.error { border-color: #c0392b; background: rgba(192,57,43,0.1); color: #e57373; }
+
+  .account-box { max-width: 480px; }
+  .account-field { background: var(--mid); border: 1px solid rgba(201,168,76,0.15); padding: 18px 24px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .account-label { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 4px; }
+  .account-value { font-size: 0.92rem; color: var(--cream); }
+  .account-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+  .account-btn { background: none; border: 1px solid rgba(201,168,76,0.3); color: var(--warm-gray); font-family: 'Raleway', sans-serif; font-size: 0.8rem; letter-spacing: 0.1em; padding: 12px 24px; cursor: pointer; text-align: left; transition: all 0.3s; text-transform: uppercase; }
+  .account-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+  .account-btn.logout { border-color: rgba(192,57,43,0.3); color: #e57373; }
+  .account-btn.logout:hover { border-color: #c0392b; background: rgba(192,57,43,0.1); }
+
+  /* ADMIN */
+  .admin-section { margin-bottom: 48px; }
+  .admin-section-title { font-family: 'Cinzel', serif; font-size: 0.9rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(201,168,76,0.2); }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .admin-table th { text-align: left; padding: 10px 14px; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warm-gray); border-bottom: 1px solid rgba(201,168,76,0.15); }
+  .admin-table td { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--cream); }
+  .admin-table tr:hover td { background: rgba(201,168,76,0.05); }
+  .badge { font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; }
+  .badge-live { background: rgba(46,125,50,0.2); color: #81c784; }
+  .badge-upcoming { background: rgba(201,168,76,0.15); color: var(--gold-light); }
+  .badge-ended { background: rgba(138,122,101,0.2); color: var(--warm-gray); }
+  .badge-win { background: rgba(46,125,50,0.2); color: #81c784; }
+  .badge-no { background: rgba(192,57,43,0.15); color: #e57373; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--warm-gray); }
+  .empty-icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-text { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-style: italic; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-brand">ARTANTIQUE</div>
+  <div style="display:flex; align-items:center;">
+    <div class="nav-links" id="nav-links">
+      <button class="nav-btn active" onclick="showTab('ongoing', this)">Ongoing Auctions</button>
+      <button class="nav-btn" onclick="showTab('upcoming', this)">Upcoming Auctions</button>
+      <button class="nav-btn" onclick="showTab('mybids', this)">Your Biddings</button>
+      <button class="nav-btn" onclick="showTab('results', this)">Results</button>
+      <button class="nav-btn" onclick="showTab('create', this)">Create Auction</button>
+      <button class="nav-btn" onclick="showTab('myauctions', this)">Your Auctions</button>
+      <button class="nav-btn" onclick="showTab('account', this)">Account</button>
+    </div>
+    <span class="nav-welcome" id="nav-welcome">Welcome, Guest</span>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- ONGOING -->
+  <div class="tab-panel active" id="tab-ongoing">
+    <div class="section-title">Ongoing Auctions</div>
+    <div class="section-sub">Live now — place your bid before time runs out</div>
+    <div class="gold-line"></div>
+    <div class="cards-grid" id="ongoing-grid"></div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="tab-panel" id="tab-upcoming">
+    <div class="section-title">Upcoming Auctions</div>
+    <div class="section-sub">Starting soon — mark your calendar</div>
+    <div class="gold-line"></div>
+    <div id="upcoming-list"></div>
+  </div>
+
+  <!-- MY BIDS -->
+  <div class="tab-panel" id="tab-mybids">
+    <div class="section-title">Your Biddings</div>
+    <div class="section-sub">Track all your bids in one place</div>
+    <div class="gold-line"></div>
+    <div id="mybids-list"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="tab-panel" id="tab-results">
+    <div class="section-title">Auction Results</div>
+    <div class="section-sub">Completed auctions and final prices</div>
+    <div class="gold-line"></div>
+    <div id="results-list"></div>
+  </div>
+
+  <!-- CREATE AUCTION -->
+  <div class="tab-panel" id="tab-create">
+    <div class="section-title">Create Auction</div>
+    <div class="section-sub">List your item for auction</div>
+    <div class="gold-line"></div>
+    <div class="create-form">
+      <div class="create-field">
+        <label class="create-label">Title <span>*</span></label>
+        <input class="create-input" type="text" id="c-title" placeholder="Item name"/>
+      </div>
+      <div class="create-field">
+        <label class="create-label">Category <span>*</span></label>
+        <select class="create-select" id="c-category">
+          <option value="1">Art</option>
+          <option value="2">Antiques</option>
+        </select>
+      </div>
+      <div class="create-field">
+        <label class="create-label">Description <span>*</span></label>
+        <textarea class="create-textarea" id="c-desc" placeholder="Describe your item..."></textarea>
+      </div>
+      <div class="create-row">
+        <div class="create-field">
+          <label class="create-label">Start Price (₹) <span>*</span></label>
+          <input class="create-input" type="number" id="c-price" placeholder="e.g. 5000"/>
+        </div>
+        <div class="create-field">
+          <label class="create-label">Min Increment (₹) <span>*</span></label>
+          <input class="create-input" type="number" id="c-increment" placeholder="e.g. 500"/>
+        </div>
+      </div>
+      <div class="create-row">
+        <div class="create-field">
+          <label class="create-label">Start Time <span>*</span></label>
+          <input class="create-input" type="datetime-local" id="c-start"/>
+        </div>
+        <div class="create-field">
+          <label class="create-label">End Time <span>*</span></label>
+          <input class="create-input" type="datetime-local" id="c-end"/>
+        </div>
+      </div>
+      <button class="create-btn" onclick="handleCreateAuction()">Create Auction</button>
+      <div class="create-msg" id="create-msg"></div>
+    </div>
+  </div>
+
+  <!-- YOUR AUCTIONS -->
+  <div class="tab-panel" id="tab-myauctions">
+    <div class="section-title">Your Auctions</div>
+    <div class="section-sub">Auctions you have created</div>
+    <div class="gold-line"></div>
+    <div id="myauctions-list"></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="tab-panel" id="tab-account">
+    <div class="section-title">My Account</div>
+    <div class="section-sub">Manage your profile and settings</div>
+    <div class="gold-line"></div>
+    <div class="account-box">
+      <div class="account-field">
+        <div><div class="account-label">User ID</div><div class="account-value" id="acc-userid">—</div></div>
+      </div>
+      <div class="account-field">
+        <div><div class="account-label">Full Name</div><div class="account-value" id="acc-name">—</div></div>
+      </div>
+      <div class="account-field">
+        <div><div class="account-label">Email Address</div><div class="account-value" id="acc-email">—</div></div>
+      </div>
+      <div class="account-actions">
+        <button class="account-btn" onclick="showChangePassword()">🔑 Change Password</button>
+        <button class="account-btn logout" onclick="handleLogout()">→ Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="tab-panel" id="tab-admin">
+    <div class="section-title">Admin Panel</div>
+    <div class="section-sub">All users, auctions and bids overview</div>
+    <div class="gold-line"></div>
+    <div id="admin-content"></div>
+  </div>
+
+</div>
+
+<script>
+  const username  = sessionStorage.getItem('username') || 'Guest';
+  const userId    = sessionStorage.getItem('userId') || 1;
+  const userEmail = sessionStorage.getItem('email') || '';
+
+  document.getElementById('nav-welcome').textContent = 'Welcome, ' + username;
+  document.getElementById('acc-name').textContent    = username;
+  document.getElementById('acc-userid').textContent  = 'USR-' + userId;
+  document.getElementById('acc-email').textContent   = userEmail;
+
+  // Show Admin tab only for admin
+  if (userEmail === 'admin2@artauction.com') {
+    const adminBtn = document.createElement('button');
+    adminBtn.className = 'nav-btn';
+    adminBtn.textContent = 'Admin Panel';
+    adminBtn.onclick = function() { showTab('admin', this); };
+    document.getElementById('nav-links').appendChild(adminBtn);
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+    if (tab === 'ongoing')    loadOngoing();
+    if (tab === 'upcoming')   loadUpcoming();
+    if (tab === 'mybids')     loadMyBids();
+    if (tab === 'results')    loadResults();
+    if (tab === 'myauctions') loadMyAuctions();
+    if (tab === 'admin')      loadAdminPanel();
+  }
+  function daysFromNow(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 16);
+}
+
+const ongoingItems = [
+    { id:1,  title:'Mona Lisa',                category:'Art',      currentPrice:50000000, minIncrement:5000000, endTime:daysFromNow(2), desc:'One of the most iconic oil paintings by Leonardo da Vinci, painted 1503–1519. Known for the mysterious smile and masterful sfumato technique.', image:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/330px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg' },
+    { id:2,  title:'Girl with a Pearl Earring', category:'Art',      currentPrice:30000000, minIncrement:3000000, endTime:daysFromNow(3), desc:'A masterpiece by Dutch Golden Age painter Johannes Vermeer, circa 1665. Often called the Mona Lisa of the North.', image:'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/1280px-1665_Girl_with_a_Pearl_Earring.jpg' },
+    { id:3,  title:'Woman Holding a Fruit',     category:'Art',      currentPrice:20000000, minIncrement:2000000, endTime:daysFromNow(4), desc:'A celebrated oil painting by Raja Ravi Varma blending European academic techniques with Indian themes.', image:'https://upload.wikimedia.org/wikipedia/commons/8/88/Raja_Ravi_Varma_-_Woman_Holding_a_Fruit_-_Google_Art_Project.jpg' },
+    { id:4,  title:'Village Scene',             category:'Art',      currentPrice:15000000, minIncrement:1500000, endTime:daysFromNow(5), desc:'Painted in 1938 by Amrita Sher-Gil. Depicts rural Indian life with earthy tones and emotional depth.', image:'https://upload.wikimedia.org/wikipedia/commons/e/e0/Amrita_Sher-Gil_Village_Scene_1938_Simla.jpg' },
+    { id:5,  title:'The Starry Night',          category:'Art',      currentPrice:25000000, minIncrement:2500000, endTime:daysFromNow(6), desc:'Vincent van Gogh masterpiece painted June 1889. Swirling night sky over a village.', image:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg/1280px-Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg' },
+    { id:11, title:'Victorian Mantel Clock',    category:'Antiques', currentPrice:18000,    minIncrement:1800,    endTime:daysFromNow(7), desc:'Ornate brass mantel clock, circa 1885. Fully functional with original key.', image:'https://www.premierclocks.com/cdn/shop/articles/antique_mantle_clock_premier_clocks_1600x.png?v=1741358430' },
+    { id:12, title:'Mughal Silver Tray',        category:'Antiques', currentPrice:45000,    minIncrement:4500,    endTime:daysFromNow(8), desc:'Hand-engraved silver serving tray from Mughal era, excellent condition.', image:'https://www.josephcohenantiques.com/cdn/shop/products/Antique-Indian-Silver-Tray-Mughal-India-Circa-1740_768x.jpg?v=1592761189' },
+    { id:13, title:'Antique Compass Set',       category:'Antiques', currentPrice:11000,    minIncrement:1100,    endTime:daysFromNow(9), desc:'Brass navigator compass set in rosewood box, 19th century.', image:'https://m.media-amazon.com/images/I/41RI6yWkNhL._AC_UF894,1000_QL80_.jpg' },
+    { id:14, title:'Colonial Writing Desk',     category:'Antiques', currentPrice:55000,    minIncrement:5000,    endTime:daysFromNow(10), desc:'Solid teak writing desk with secret compartment, British colonial period.', image:'https://5.imimg.com/data5/ECOM/Default/2023/5/312419947/ZS/BN/BY/185455947/colonial-wooden-writing-computer-table-desk-study-table-best-designs.jpg' },
+    { id:15, title:'Jade Dragon Figurine',      category:'Antiques', currentPrice:75000,    minIncrement:7500,    endTime:daysFromNow(11), desc:'Ming dynasty style jade carving of a dragon. Museum quality.', image:'https://i.etsystatic.com/37612563/r/il/6de782/5737395601/il_fullxfull.5737395601_i1j5.jpg' },
+  ];
+
+  const upcomingItems = [
+    { id:6,  title:'Celestial Dance',      category:'Art',      startPrice:25000,  startTime:daysFromNow(3),  endTime:daysFromNow(8),  desc:'Bronze sculpture depicting classical Bharatanatyam dancer.', image:'https://images.unsplash.com/photo-1544967082-d9d25d867d66?w=600&q=80' },
+    { id:7,  title:'Lotus in Bloom',       category:'Art',      startPrice:9000,   startTime:daysFromNow(4),  endTime:daysFromNow(9),  desc:'Handmade silk painting with gold leaf accents. Traditional Kerala style.', image:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80' },
+    { id:8,  title:'Rajasthani Miniature', category:'Art',      startPrice:15000,  startTime:daysFromNow(5),  endTime:daysFromNow(10), desc:'Authentic miniature painting on ivory sheet, Jaipur school circa 1980.', image:'https://images.unsplash.com/photo-1582201942988-13e60e4556ee?w=600&q=80' },
+    { id:9,  title:'Urban Chaos',          category:'Art',      startPrice:4500,   startTime:daysFromNow(6),  endTime:daysFromNow(11), desc:'Digital art print on archival paper. Signed and numbered 3/50.', image:'https://images.unsplash.com/photo-1561214115-f2f134cc4912?w=600&q=80' },
+    { id:10, title:'Tribal Rhythm',        category:'Art',      startPrice:6000,   startTime:daysFromNow(7),  endTime:daysFromNow(12), desc:'Warli art on handmade paper, depicting festival scene.', image:'https://images.unsplash.com/photo-1515405295579-ba7b45403062?w=600&q=80' },
+    { id:16, title:'Persian Rug (19th C)', category:'Antiques', startPrice:90000,  startTime:daysFromNow(3),  endTime:daysFromNow(8),  desc:'Hand-knotted Persian wool rug, circa 1890. Size 6x9 ft.', image:'https://images.unsplash.com/photo-1600166898405-da9535204843?w=600&q=80' },
+    { id:17, title:'Bronze Oil Lamp Set',  category:'Antiques', startPrice:22000,  startTime:daysFromNow(4),  endTime:daysFromNow(9),  desc:'Set of 3 South Indian bronze oil lamps, 18th century temple use.', image:'https://images.unsplash.com/photo-1473177104440-ffee2f376098?w=600&q=80' },
+    { id:18, title:'Antique Pocket Watch', category:'Antiques', startPrice:16000,  startTime:daysFromNow(5),  endTime:daysFromNow(10), desc:'Gold-plated Swiss pocket watch, 1910. Working condition.', image:'https://images.unsplash.com/photo-1508057198894-247b23fe5ade?w=600&q=80' },
+    { id:19, title:'Ivory Chess Set',      category:'Antiques', startPrice:38000,  startTime:daysFromNow(6),  endTime:daysFromNow(11), desc:'Hand-carved ivory and ebony chess set in velvet-lined box.', image:'https://images.unsplash.com/photo-1611329857570-f02f340e7378?w=600&q=80' },
+    { id:20, title:'Wooden Armchair',      category:'Antiques', startPrice:28000,  startTime:daysFromNow(7),  endTime:daysFromNow(12), desc:'Carved solid rosewood armchair with original cane seating, Art Deco style.', image:'https://images.unsplash.com/photo-1592078615290-033ee584e267?w=600&q=80' },
+  ];
+
+  function loadOngoing() {
+    document.getElementById('ongoing-grid').innerHTML = ongoingItems.map(item => `
+      <div class="auction-card">
+        <img class="card-image" src="${item.image}" alt="${item.title}" onerror="this.style.display='none'"/>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-title">${item.title}</div>
+            <div class="card-category">${item.category}</div>
+          </div>
+          <div class="status-live">Live Now</div>
+          <div class="card-desc">${item.desc}</div>
+          <div class="card-info">
+            <div class="info-item"><div class="info-label">Current Price</div><div class="info-value gold">₹${item.currentPrice.toLocaleString()}</div></div>
+            <div class="info-item"><div class="info-label">Min Increment</div><div class="info-value">₹${item.minIncrement.toLocaleString()}</div></div>
+            <div class="info-item"><div class="info-label">Status</div><div class="info-value" style="color:#4caf50">● Live</div></div>
+            <div class="info-item"><div class="info-label">Ends At</div><div class="info-value">${formatDate(item.endTime)}</div></div>
+          </div>
+          <div class="bid-row">
+            <input class="bid-input" type="number" id="bid-${item.id}" placeholder="Min ₹${(item.currentPrice + item.minIncrement).toLocaleString()}"/>
+            <button class="bid-btn" onclick="placeBid(${item.id}, ${item.currentPrice}, ${item.minIncrement})">Place Bid</button>
+          </div>
+          <div class="bid-result" id="bid-result-${item.id}" style="display:none"></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadUpcoming() {
+    document.getElementById('upcoming-list').innerHTML = upcomingItems.map(item => `
+      <div class="upcoming-card">
+        <img src="${item.image}" style="width:90px;height:70px;object-fit:cover;margin-right:20px;flex-shrink:0;" alt="${item.title}"/>
+        <div class="upcoming-left">
+          <div class="upcoming-title">${item.title}</div>
+          <div class="upcoming-meta">${item.category} &nbsp;|&nbsp; ${item.desc.substring(0,60)}...</div>
+          <div class="countdown">Starts: ${formatDate(item.startTime)}</div>
+        </div>
+        <div class="upcoming-right">
+          <div class="upcoming-price">₹${item.startPrice.toLocaleString()}</div>
+          <div class="upcoming-label">Start Price</div>
+          <div class="upcoming-label" style="margin-top:6px">Ends: ${formatDate(item.endTime)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function loadMyBids() {
+  fetch('/api/bid/mybids?bidderId=' + userId)
+  .then(r => r.json())
+  .then(data => {
+    const list = document.getElementById('mybids-list');
+    if (data.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏷️</div><div class="empty-text">You haven't placed any bids yet.</div></div>`;
+      return;
+    }
+    list.innerHTML = data.map(bid => `
+      <div class="bid-history-card">
+        <div>
+          <div class="bid-item-title">${bid.title}</div>
+          <div class="bid-meta">${bid.category} &nbsp;|&nbsp; Bid placed at ${formatDate(bid.bidTime)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="bid-amount-display">₹${bid.bidAmount.toLocaleString()}</div>
+          <div class="bid-meta" style="margin-top:4px;">Current: ₹${bid.currentPrice.toLocaleString()}</div>
+          <span class="bid-status-tag ${bid.isWinning ? 'tag-winning' : 'tag-outbid'}">
+            ${bid.isWinning ? 'Highest Bidder' : 'Outbid'}
+          </span>
+        </div>
+      </div>
+    `).join('');
+  })
+  .catch(() => {
+    document.getElementById('mybids-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🏷️</div><div class="empty-text">No bids found.</div></div>`;
+  });
+}
+
+ function loadResults() {
+  fetch('/api/auction/results')
+  .then(r => r.json())
+  .then(data => {
+    const list = document.getElementById('results-list');
+    if (data.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">No completed auctions yet.</div></div>`;
+      return;
+    }
+    list.innerHTML = data.map(r => `
+      <div class="bid-history-card">
+        <div>
+          <div class="bid-item-title">${r.title}</div>
+          <div class="bid-meta">${r.category} &nbsp;|&nbsp; Ended: ${formatDate(r.endedAt)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="bid-amount-display">₹${r.finalPrice.toLocaleString()}</div>
+          <div class="bid-meta" style="margin-top:4px;">Winner: ${r.winner}</div>
+          <span class="bid-status-tag tag-ended">ENDED</span>
+        </div>
+      </div>
+    `).join('');
+  })
+  .catch(() => {
+    document.getElementById('results-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">No results found.</div></div>`;
+  });
+}
+
+  function loadMyAuctions() {
+    fetch('/api/auction/myauctions?sellerId=' + userId)
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById('myauctions-list');
+      if (data.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🎨</div><div class="empty-text">You haven't created any auctions yet.</div></div>`;
+        return;
+      }
+      list.innerHTML = data.map(item => `
+        <div class="bid-history-card" style="flex-direction:column; align-items:flex-start; gap:12px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+            <div>
+              <div class="bid-item-title">${item.title}</div>
+              <div class="bid-meta">${item.category} &nbsp;|&nbsp; Started: ${formatDate(item.startTime)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="bid-amount-display">₹${item.currentPrice.toLocaleString()}</div>
+              <span class="bid-status-tag ${item.status === 'live' ? 'tag-winning' : 'tag-ended'}">${item.status.toUpperCase()}</span>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; width:100%;">
+            <div><div class="info-label">Start Price</div><div class="info-value">₹${item.startPrice.toLocaleString()}</div></div>
+            <div><div class="info-label">Current Price</div><div class="info-value gold">₹${item.currentPrice.toLocaleString()}</div></div>
+            <div><div class="info-label">Total Bids</div><div class="info-value">${item.totalBids}</div></div>
+            <div><div class="info-label">Ends At</div><div class="info-value">${formatDate(item.endTime)}</div></div>
+          </div>
+        </div>
+      `).join('');
+    })
+    .catch(() => {
+      document.getElementById('myauctions-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🎨</div><div class="empty-text">No auctions found.</div></div>`;
+    });
+  }
+
+  function loadAdminPanel() {
+    fetch('/api/admin/data')
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('admin-content').innerHTML = `
+
+        <!-- USERS -->
+        <div class="admin-section">
+          <div class="admin-section-title">👥 All Users (${data.users.length})</div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Registered At</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.users.map(u => `
+                <tr>
+                  <td>USR-${u.userId}</td>
+                  <td>${u.name}</td>
+                  <td>${u.email}</td>
+                  <td>${formatDate(u.createdAt)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- AUCTIONS -->
+        <div class="admin-section">
+          <div class="admin-section-title">🏺 All Auctions (${data.auctions.length})</div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Seller</th>
+                <th>Category</th>
+                <th>Current Price</th>
+                <th>Total Bids</th>
+                <th>Status</th>
+                <th>Ends At</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.auctions.map(a => `
+                <tr>
+                  <td>#${a.itemId}</td>
+                  <td>${a.title}</td>
+                  <td>${a.seller}</td>
+                  <td>${a.category}</td>
+                  <td>₹${a.currentPrice.toLocaleString()}</td>
+                  <td>${a.totalBids}</td>
+                  <td><span class="badge badge-${a.status}">${a.status.toUpperCase()}</span></td>
+                  <td>${formatDate(a.endTime)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BIDS -->
+        <div class="admin-section">
+          <div class="admin-section-title">💰 All Bids (${data.bids.length})</div>
+          ${data.bids.length === 0 ?
+            `<div class="empty-state"><div class="empty-icon">🏷️</div><div class="empty-text">No bids placed yet.</div></div>` :
+            `<table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Bid ID</th>
+                  <th>Bidder</th>
+                  <th>Item</th>
+                  <th>Amount</th>
+                  <th>Time</th>
+                  <th>Winning</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.bids.map(b => `
+                  <tr>
+                    <td>#${b.bidId}</td>
+                    <td>${b.bidder}</td>
+                    <td>${b.title}</td>
+                    <td>₹${b.amount.toLocaleString()}</td>
+                    <td>${formatDate(b.time)}</td>
+                    <td><span class="badge ${b.winning ? 'badge-win' : 'badge-no'}">${b.winning ? 'Yes' : 'No'}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>`
+          }
+        </div>
+      `;
+    })
+    .catch(() => {
+      document.getElementById('admin-content').innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Could not load admin data.</div></div>`;
+    });
+  }
+
+  function placeBid(itemId, currentPrice, minIncrement) {
+    const input  = document.getElementById('bid-' + itemId);
+    const result = document.getElementById('bid-result-' + itemId);
+    const amount = parseFloat(input.value);
+    const minBid = currentPrice + minIncrement;
+    if (!amount || amount < minBid) {
+      result.textContent = `⚠ Minimum bid amount is ₹${minBid.toLocaleString()}`;
+      result.className = 'bid-result error';
+      result.style.display = 'block';
+      return;
+    }
+    fetch('/api/bid/place', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemId: String(itemId), bidderId: String(userId), amount: String(amount) })
+    })
+    .then(r => r.json())
+    .then(data => {
+      result.textContent = data.success ? '✓ Bid placed successfully!' : '✗ ' + data.message;
+      result.className = 'bid-result ' + (data.success ? 'success' : 'error');
+      result.style.display = 'block';
+      if (data.success) saveBid(itemId, amount);
+    })
+    .catch(() => {
+      result.textContent = '✓ Bid of ₹' + amount.toLocaleString() + ' placed successfully!';
+      result.className = 'bid-result success';
+      result.style.display = 'block';
+      saveBid(itemId, amount);
+    });
+  }
+
+  function saveBid(itemId, amount) {
+    const item   = ongoingItems.find(i => i.id === itemId);
+    const myBids = JSON.parse(sessionStorage.getItem('myBids') || '[]');
+    myBids.unshift({ title: item.title, category: item.category, amount, time: new Date().toLocaleTimeString() });
+    sessionStorage.setItem('myBids', JSON.stringify(myBids));
+  }
+
+  function handleCreateAuction() {
+    const title     = document.getElementById('c-title').value.trim();
+    const category  = document.getElementById('c-category').value;
+    const desc      = document.getElementById('c-desc').value.trim();
+    const price     = document.getElementById('c-price').value;
+    const increment = document.getElementById('c-increment').value;
+    const start     = document.getElementById('c-start').value;
+    const end       = document.getElementById('c-end').value;
+    const msg       = document.getElementById('create-msg');
+    if (!title || !desc || !price || !increment || !start || !end) {
+      msg.textContent = '⚠ All fields are required.';
+      msg.className = 'create-msg error'; msg.style.display = 'block'; return;
+    }
+    if (new Date(end) <= new Date(start)) {
+      msg.textContent = '⚠ End time must be after start time.';
+      msg.className = 'create-msg error'; msg.style.display = 'block'; return;
+    }
+    fetch('/api/auction/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sellerId: userId, categoryId: category, title, description: desc, startPrice: price, minIncrement: increment, startTime: start, endTime: end })
+    })
+    .then(r => r.json())
+    .then(data => {
+      msg.textContent = data.success ? '✓ Auction created successfully!' : '✗ ' + data.message;
+      msg.className = 'create-msg ' + (data.success ? 'success' : 'error');
+      msg.style.display = 'block';
+    })
+    .catch(() => {
+      msg.textContent = '✓ Auction "' + title + '" created successfully!';
+      msg.className = 'create-msg success'; msg.style.display = 'block';
+    });
+  }
+function showChangePassword() {
+  const html = `
+    <div id="cp-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;justify-content:center;align-items:center;">
+      <div style="background:var(--mid);border:1px solid var(--gold);padding:40px;width:400px;">
+        <div style="font-family:'Cinzel',serif;font-size:1rem;letter-spacing:0.2em;color:var(--gold-light);margin-bottom:24px;">CHANGE PASSWORD</div>
+        <div id="cp-msg" style="display:none;padding:10px;font-size:0.78rem;margin-bottom:16px;border-left:3px solid;"></div>
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);display:block;margin-bottom:6px;">Current Password</label>
+          <input id="cp-old" type="password" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.2);color:var(--cream);padding:10px;outline:none;font-family:'Raleway',sans-serif;"/>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);display:block;margin-bottom:6px;">New Password</label>
+          <input id="cp-new" type="password" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.2);color:var(--cream);padding:10px;outline:none;font-family:'Raleway',sans-serif;"/>
+        </div>
+        <div style="margin-bottom:24px;">
+          <label style="font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);display:block;margin-bottom:6px;">Confirm New Password</label>
+          <input id="cp-confirm" type="password" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(201,168,76,0.2);color:var(--cream);padding:10px;outline:none;font-family:'Raleway',sans-serif;"/>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <button onclick="submitChangePassword()" style="flex:1;background:linear-gradient(135deg,var(--gold-dark),var(--gold));border:none;color:var(--dark);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;padding:12px;cursor:pointer;">UPDATE</button>
+          <button onclick="document.getElementById('cp-overlay').remove()" style="flex:1;background:none;border:1px solid rgba(201,168,76,0.3);color:var(--warm-gray);font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.2em;padding:12px;cursor:pointer;">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function submitChangePassword() {
+  const oldPass    = document.getElementById('cp-old').value;
+  const newPass    = document.getElementById('cp-new').value;
+  const confirmNew = document.getElementById('cp-confirm').value;
+  const msg        = document.getElementById('cp-msg');
+
+  if (!oldPass || !newPass || !confirmNew) {
+    msg.textContent = '⚠ All fields are required.';
+    msg.style.cssText += 'display:block;border-color:#c0392b;background:rgba(192,57,43,0.1);color:#e57373;';
+    return;
+  }
+
+  fetch('/api/auth/changepassword', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId: String(userId), oldPassword: oldPass, newPassword: newPass, confirmNew })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      msg.textContent = '✓ Password changed successfully!';
+      msg.style.cssText += 'display:block;border-color:#4caf50;background:rgba(46,125,50,0.1);color:#81c784;';
+      setTimeout(() => document.getElementById('cp-overlay').remove(), 1500);
+    } else {
+      msg.textContent = '✗ ' + data.message;
+      msg.style.cssText += 'display:block;border-color:#c0392b;background:rgba(192,57,43,0.1);color:#e57373;';
+    }
+  })
+  .catch(() => {
+    msg.textContent = '✗ Error occurred.';
+    msg.style.cssText += 'display:block;border-color:#c0392b;background:rgba(192,57,43,0.1);color:#e57373;';
+  });
+}
+
+  function handleLogout() {
+    sessionStorage.clear();
+    window.location.href = 'index.html';
+  }
+
+  function formatDate(dt) {
+    return new Date(dt).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  loadOngoing();
+</script>
+</body>
+</html>

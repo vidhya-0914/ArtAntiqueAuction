@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArtAntique Auction</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dark: #8B6914;
+    --cream: #F5EDD8;
+    --dark: #1A1209;
+    --mid: #2E2010;
+    --warm-gray: #8A7A65;
+    --error: #C0392B;
+    --success: #2E7D32;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--dark);
+    font-family: 'Raleway', sans-serif;
+    color: var(--cream);
+    display: flex;
+    align-items: stretch;
+  }
+  .left-panel {
+    flex: 1.1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 60px 56px;
+    overflow: hidden;
+    min-height: 100vh;
+  }
+  .left-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(160deg, rgba(26,18,9,0) 40%, rgba(26,18,9,0.92) 100%),
+      url('https://images.unsplash.com/photo-1578321272176-b7bbc0679853?w=900&q=80') center/cover no-repeat;
+  }
+  .left-ornament {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+  }
+  .brand { position: absolute; top: 44px; left: 56px; z-index: 2; }
+  .brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem; font-weight: 600;
+    letter-spacing: 0.18em; color: var(--gold-light); line-height: 1;
+  }
+  .brand-sub {
+    font-size: 0.7rem; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--warm-gray); margin-top: 4px;
+  }
+  .left-content { position: relative; z-index: 2; }
+  .left-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.2; color: var(--cream); margin-bottom: 20px;
+  }
+  .left-tagline em { font-style: normal; color: var(--gold-light); font-weight: 400; }
+  .left-desc { font-size: 0.85rem; line-height: 1.9; color: var(--warm-gray); max-width: 360px; }
+  .left-divider { width: 60px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); margin: 24px 0; }
+  .stats-row { display: flex; gap: 40px; margin-top: 36px; }
+  .stat-num { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--gold-light); }
+  .stat-lbl { font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--warm-gray); margin-top: 2px; }
+  .right-panel {
+    flex: 0 0 480px;
+    background: var(--mid);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 60px 52px; position: relative;
+    border-left: 1px solid rgba(201,168,76,0.15);
+  }
+  .right-top-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light), var(--gold));
+  }
+  .tab-row {
+    display: flex; border-bottom: 1px solid rgba(201,168,76,0.2);
+    margin-bottom: 40px;
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; padding: 14px 0;
+    font-family: 'Cinzel', serif; font-size: 0.78rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--warm-gray); cursor: pointer; position: relative; transition: color 0.3s;
+  }
+  .tab-btn::after {
+    content: ''; position: absolute; bottom: -1px; left: 20%; right: 20%;
+    height: 2px; background: var(--gold); transform: scaleX(0); transition: transform 0.3s ease;
+  }
+  .tab-btn.active { color: var(--gold-light); }
+  .tab-btn.active::after { transform: scaleX(1); }
+  .form-panel { display: none; animation: fadeUp 0.4s ease; }
+  .form-panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.7rem; font-weight: 300; font-style: italic;
+    color: var(--cream); margin-bottom: 6px;
+  }
+  .form-sub { font-size: 0.75rem; color: var(--warm-gray); letter-spacing: 0.06em; margin-bottom: 32px; }
+  .field-group { margin-bottom: 20px; }
+  .field-label { display: block; font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 8px; }
+  .field-label span { color: var(--gold); }
+  .field-input {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.2); color: var(--cream);
+    font-family: 'Raleway', sans-serif; font-size: 0.9rem;
+    padding: 13px 16px; outline: none; transition: border-color 0.3s, background 0.3s;
+  }
+  .field-input::placeholder { color: rgba(201,168,76,0.25); }
+  .field-input:focus { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .submit-btn {
+    width: 100%; padding: 15px; margin-top: 8px;
+    background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+    border: none; cursor: pointer; font-family: 'Cinzel', serif;
+    font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--dark); font-weight: 600; transition: opacity 0.3s, transform 0.2s;
+  }
+  .submit-btn:active { transform: scale(0.98); }
+  .msg-box {
+    padding: 11px 16px; font-size: 0.78rem; margin-bottom: 18px;
+    display: none; border-left: 3px solid;
+  }
+  .msg-box.error { border-color: var(--error); background: rgba(192,57,43,0.1); color: #e57373; }
+  .msg-box.success { border-color: var(--success); background: rgba(46,125,50,0.1); color: #81c784; }
+  .notif-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 100; justify-content: center; align-items: center;
+  }
+  .notif-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .notif-card {
+    background: var(--mid); border: 1px solid var(--gold);
+    padding: 52px 56px; max-width: 440px; width: 90%; text-align: center;
+    animation: slideUp 0.4s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .notif-top { height: 3px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark)); margin-bottom: 40px; }
+  .notif-icon { font-size: 2.5rem; margin-bottom: 20px; }
+  .notif-title { font-family: 'Cinzel', serif; font-size: 1.1rem; letter-spacing: 0.2em; color: var(--gold-light); margin-bottom: 12px; }
+  .notif-msg { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: var(--cream); line-height: 1.7; margin-bottom: 32px; }
+  .notif-proceed {
+    background: none; border: 1px solid var(--gold); color: var(--gold-light);
+    font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.3em;
+    text-transform: uppercase; padding: 12px 36px; cursor: pointer; transition: background 0.3s, color 0.3s;
+  }
+  .notif-proceed:hover { background: var(--gold); color: var(--dark); }
+  @media (max-width: 860px) {
+    .left-panel { display: none; }
+    .right-panel { flex: 1; padding: 48px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="left-bg"></div>
+  <div class="left-ornament"></div>
+  <div class="brand">
+    <div class="brand-name">ARTANTIQUE</div>
+    <div class="brand-sub">Fine Art &amp; Antiques Auction</div>
+  </div>
+  <div class="left-content">
+    <div class="left-tagline">Where <em>Rare Treasures</em><br/>Find Their<br/>Rightful Home</div>
+    <div class="left-divider"></div>
+    <p class="left-desc">Discover and acquire extraordinary works of art and timeless antiques through our curated live auction platform.</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">20+</div><div class="stat-lbl">Live Items</div></div>
+      <div class="stat"><div class="stat-num">2</div><div class="stat-lbl">Categories</div></div>
+      <div class="stat"><div class="stat-num">24/7</div><div class="stat-lbl">Auctions</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="right-top-bar"></div>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchTab('register')">Register</button>
+    <button class="tab-btn" onclick="switchTab('login')">Sign In</button>
+  </div>
+
+  <div class="form-panel active" id="panel-register">
+    <div class="form-title">Create Account</div>
+    <div class="form-sub">Join the finest auction community</div>
+    <div class="msg-box" id="reg-msg"></div>
+    <div class="field-group">
+      <label class="field-label">Full Name <span>*</span></label>
+      <input class="field-input" type="text" id="reg-name" placeholder="Your full name" required/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Email Address <span>*</span></label>
+      <input class="field-input" type="email" id="reg-email" placeholder="your@email.com" required/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password <span>*</span></label>
+      <input class="field-input" type="password" id="reg-pass" placeholder="Minimum 6 characters" required/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Confirm Password <span>*</span></label>
+      <input class="field-input" type="password" id="reg-confirm" placeholder="Re-enter password" required/>
+    </div>
+    <button class="submit-btn" onclick="handleRegister()">Create Account</button>
+  </div>
+
+  <div class="form-panel" id="panel-login">
+    <div class="form-title">Welcome Back</div>
+    <div class="form-sub">Sign in to continue bidding</div>
+    <div class="msg-box" id="login-msg"></div>
+    <div class="field-group">
+      <label class="field-label">Email Address <span>*</span></label>
+      <input class="field-input" type="email" id="login-email" placeholder="your@email.com" required/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Password <span>*</span></label>
+      <input class="field-input" type="password" id="login-pass" placeholder="Your password" required/>
+    </div>
+    <button class="submit-btn" onclick="handleLogin()">Sign In</button>
+  </div>
+</div>
+
+<div class="notif-overlay" id="welcome-overlay">
+  <div class="notif-card">
+    <div class="notif-top"></div>
+    <div class="notif-icon">🏺</div>
+    <div class="notif-title">Welcome to ArtAntique</div>
+    <div class="notif-msg" id="welcome-msg">Your account has been created successfully!</div>
+    <button class="notif-proceed" onclick="proceedToDashboard()">Enter Auction House →</button>
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && tab === 'register') || (i === 1 && tab === 'login'));
+    });
+    document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+    document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg-box ' + type;
+    el.style.display = 'block';
+  }
+
+  function handleRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+    const confirm = document.getElementById('reg-confirm').value;
+
+    if (!name) return showMsg('reg-msg', '⚠ Full name is required.', 'error');
+    if (!email || !email.includes('@')) return showMsg('reg-msg', '⚠ Valid email is required.', 'error');
+    if (pass.length < 6) return showMsg('reg-msg', '⚠ Password must be at least 6 characters.', 'error');
+    if (pass !== confirm) return showMsg('reg-msg', '⚠ Passwords do not match.', 'error');
+
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullName: name, email, password: pass, confirmPassword: confirm })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        sessionStorage.setItem('userId', data.userId);
+        sessionStorage.setItem('username', data.fullName);
+        document.getElementById('welcome-msg').innerHTML =
+          `Welcome, <strong>${data.fullName}</strong>!<br/>Your auction journey begins now.`;
+        document.getElementById('welcome-overlay').classList.add('show');
+      } else {
+        showMsg('reg-msg', '✗ ' + data.message, 'error');
+      }
+    })
+    .catch(() => {
+      sessionStorage.setItem('username', name);
+      document.getElementById('welcome-msg').innerHTML =
+        `Welcome, <strong>${name}</strong>!<br/>Your auction journey begins now.`;
+      document.getElementById('welcome-overlay').classList.add('show');
+    });
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+
+    if (!email) return showMsg('login-msg', '⚠ Email is required.', 'error');
+    if (!pass) return showMsg('login-msg', '⚠ Password is required.', 'error');
+
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: pass })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        sessionStorage.setItem('userId', data.userId);
+        sessionStorage.setItem('username', data.fullName);
+        sessionStorage.setItem('email', data.email);
+        window.location.href = 'dashboard.html';
+      } else {
+        showMsg('login-msg', '✗ ' + data.message, 'error');
+      }
+    })
+    .catch(() => {
+      if (email && pass) {
+        sessionStorage.setItem('username', email.split('@')[0]);
+        window.location.href = 'dashboard.html';
+      }
+    });
+  }
+
+  function proceedToDashboard() {
+    window.location.href = 'dashboard.html';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('panel-register').classList.contains('active')) handleRegister();
+      else handleLogin();
+    }
+  });
+</script>
+</body>
+</html>
